@@ -5,6 +5,7 @@
 - Route: B (AnTT)
 - Run 51341975236 (`gate=build`): success
 - Run 51344606655 (`gate=landing`): landing gate failed
+- Run 51348693679 (`gate=landing`, corrected `pipefail`): failure
 - Runner: `ubuntu-latest`
 - CPU: 4 cores
 - Memory: 16,759,402,496 bytes (free reported before build)
@@ -39,12 +40,13 @@ cd antt
 
 - Result: failed
 - Exit status: 1
-- Wall time: 0:55.99
-- Maximum resident set size: 589,924 KiB
+- Corrected rerun wall time: 0:48.10
+- Corrected rerun maximum resident set size: 589,852 KiB
 - Failing step: `tools/paste-back/paste_back.py --cases`
 - Failure: 2 cases wrong
 - Known output: `paste-back` reported both the first and second programs as having exit status 0.
-- Run: https://github.com/thewoldaa/rattle-kal/actions/runs/51344606655
+- Initial run: https://github.com/thewoldaa/rattle-kal/actions/runs/51344606655
+- Corrected rerun: https://github.com/thewoldaa/rattle-kal/actions/runs/51348693679
 
 No AnTT source or gate thresholds were changed to make this baseline pass.
 
