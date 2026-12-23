@@ -7,6 +7,8 @@
 - Run 51344606655 (`gate=landing`): landing gate failed
 - Run 51348693679 (`gate=landing`, corrected `pipefail`): failure
 - Run 51388733124 (`gate=landing`, with stand-in fixes): interrupted by exit 143 during later Cargo compilation
+- Run 51450871049 (`gate=landing`): interrupted by exit 143 during later Cargo compilation
+- Run 51458252604 (`gate=tooling`): success; AnTT build and both B2 tooling self-cases passed
 - Runner: `ubuntu-latest`
 - CPU: 4 cores
 - Memory: 16,759,402,496 bytes (free reported before build)

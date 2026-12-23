@@ -9,7 +9,7 @@ Status: pending or completed at the date shown in the journal.
 - [ ] T4 - `include_bytes!` feature
 - [ ] T5 - Functional library contracts and proofs
 - [ ] B1 - AnTT health
-- [ ] B2 - Small AnTT improvement
+- [x] B2 - Small AnTT improvement
 - [ ] N - Package manager
 - [ ] N - Debugger line tables
 - [ ] N - `static mut`
