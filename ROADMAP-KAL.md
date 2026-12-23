@@ -3,7 +3,7 @@
 Status: pending or completed at the date shown in the journal.
 
 - [x] T0 - Independent fork identity
-- [ ] T1 - Baseline
+- [x] T1 - Baseline
 - [ ] T2 - First derive bug
 - [ ] T3 - Three more front-end bugs
 - [ ] T4 - `include_bytes!` feature
