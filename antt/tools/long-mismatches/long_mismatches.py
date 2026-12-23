@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # Copyright 2026 Anthropic PBC
 # SPDX-License-Identifier: Apache-2.0
+# Modified by CraftKal (rattle-kal).
 
 """Plants small slips in admitted texts to get long type mismatches, and measures whether antt's refusal shows where the two sides differ.
 
@@ -3063,14 +3064,14 @@ if args[0] == "check" and "-j" in args:
     open(os.path.join(os.environ["ANTT_CACHE_DIR"], "filled-by-" + name), "w").close()
 elif args[0] == "check":
     print(f"{args[1]}:2:3: TypeMismatch: from {name}")
-elif os.environ.get("NO_REPORT_FROM") == name or "filled-by-" + name not in os.listdir(os.environ["ANTT_CACHE_DIR"]):
+elif "NO_REPORT=" + name in args or "filled-by-" + name not in os.listdir(os.environ["ANTT_CACHE_DIR"]):
     sys.exit(101)
 else:
     error = {
         "kind": "TypeMismatch", "message": f"from {name}: expected type `E`, but this has type `F`",
         "span": {"bytes": [1, 2], "start": [2, 3]}, "expected": {"glued": "E"}, "actual": {"glued": "F"},
     }
-    if os.environ.get("IT_HAD_TO_WAIT"):
+    if "IT_HAD_TO_WAIT=1" in args:
         del error["expected"], error["actual"]
         error["message"] = f"`L of {name}` ≟ `R`: does not hold"
     print(json.dumps({"stopped": None, "declarations": [{"name": "m.twice", "status": "rejected", "errors": [error]}]}))
@@ -3128,10 +3129,8 @@ else:
             (sorted(os.listdir(out)), os.listdir(os.path.join(out, "beside"))),
             (["beside", "rows.jsonl", "table.txt"], ["rows.jsonl"]),
         )
-        os.environ["NO_REPORT_FROM"] = "other"
         with contextlib.redirect_stdout(io.StringIO()):
-            status = main(call)
-        del os.environ["NO_REPORT_FROM"]
+            status = main([*call[:-2], "--flags", "NO_REPORT=other", *call[-2:]])
         expect("the second program's silence is told by the exit status", status, 3)
         with contextlib.redirect_stdout(io.StringIO()):
             main([a for a in call if a not in ("--beside", os.path.join(top, "other"))])
@@ -3140,10 +3139,8 @@ else:
             sorted(os.listdir(out)),
             ["rows.jsonl", "table.txt"],
         )
-        os.environ["IT_HAD_TO_WAIT"] = "1"
         with contextlib.redirect_stdout(io.StringIO()):
-            main(call)
-        del os.environ["IT_HAD_TO_WAIT"]
+            main([*call[:-2], "--flags", "IT_HAD_TO_WAIT=1", *call[-2:]])
         mine = read_rows(os.path.join(out, "rows.jsonl"))
         expect(
             "of a comparison that had to wait the uncapped build's sentence gives the sides",
