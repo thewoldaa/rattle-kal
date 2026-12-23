@@ -6007,7 +6007,7 @@ import paste_back
 name, args = os.path.basename(sys.argv[0]), sys.argv[1:]
 if args[0] == "check":
     open(os.path.join(os.environ["ANTT_CACHE_DIR"], "filled-by-" + name), "w").close()
-elif os.environ.get("NO_REPORT_FROM") == name or "filled-by-" + name not in os.listdir(os.environ["ANTT_CACHE_DIR"]):
+elif "NO_REPORT=" + name in args or "filled-by-" + name not in os.listdir(os.environ["ANTT_CACHE_DIR"]):
     sys.exit(101)
 else:
     time.sleep(0.05)
@@ -6074,18 +6074,14 @@ else:
             (sorted(os.listdir(out)), sorted(os.listdir(os.path.join(out, "beside"))))
             == (["beside", "rows.jsonl", "summary.txt"], ["rows.jsonl", "summary.txt"]),
         )
-        os.environ["NO_REPORT_FROM"] = "other"
         with contextlib.redirect_stdout(io.StringIO()):
-            status = main(pair)
-        del os.environ["NO_REPORT_FROM"]
+            status = main([*pair[:-1], "--flags", "NO_REPORT=other", pair[-1]])
         expect(
             f"the second program's silence is told by the exit status: {status}",
             status == 3,
         )
-        os.environ["NO_REPORT_FROM"] = "one"
         with contextlib.redirect_stdout(io.StringIO()):
-            status = main(pair)
-        del os.environ["NO_REPORT_FROM"]
+            status = main([*pair[:-1], "--flags", "NO_REPORT=one", pair[-1]])
         expect(f"and so is the first's: {status}", status == 3)
         with contextlib.redirect_stdout(io.StringIO()):
             main([*call, "--alone", "goals"])
