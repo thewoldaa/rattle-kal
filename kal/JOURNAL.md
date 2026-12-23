@@ -1,3 +1,38 @@
+# 2026-12-23 - T1 - Baseline - SELESAI
+
+Jalur: B, dijalankan dengan GitHub Actions
+
+Dikerjakan:
+- Menambahkan workflow manual `.github/workflows/kal-baseline.yml`.
+- Menjalankan build release AnTT dan gate `--landing` pada `ubuntu-latest`.
+- Mencatat hasil apa adanya di `kal/BASELINE.md`.
+- Menambahkan pemeriksaan `pipefail` agar kegagalan build/gate tidak disembunyikan oleh `tee`.
+
+Akar masalah:
+- Lingkungan lokal WSL hanya menyediakan 7 GiB RAM, sehingga Jalur B tidak dapat diuji lokal.
+- GitHub Actions menyediakan 16 GiB dan AVX2 sehingga cocok untuk baseline AnTT.
+
+File diubah:
+- `.github/workflows/kal-baseline.yml`
+- `ROADMAP-KAL.md`
+- `kal/BASELINE.md`
+- `kal/JOURNAL.md`
+
+Bukti:
+- Build: GitHub Actions run 51341975236 -> exit `0`; 4 core, 16 GiB, AVX2;
+  waktu 12:19.95; memori maksimum 6,297,412 KiB.
+- Landing sebelum koreksi workflow: run 51344606655 -> langkah nyatanya exit `1`;
+  `tools/paste-back/paste_back.py --cases` melaporkan 2 kasus salah.
+- Landing belum rerun setelah koreksi `pipefail`.
+
+Belum diuji:
+- Compiler Rattle belum dibuild karena memerlukan Jalur A dan lebih banyak RAM.
+- Landing rerun dengan pipeline yang benar belum dijalankan.
+- Tidak ada perubahan AnTT yang dibuat untuk memperbaiki kegagalan baseline.
+
+Langkah berikutnya:
+- Jalankan ulang workflow landing setelah koreksi `pipefail` dan gunakan conclusion yang benar.
+
 # 2026-12-23 - T0 - Identity - SELESAI
 
 Jalur: C
@@ -37,4 +72,4 @@ Belum diuji:
 - Tidak ada test dokumen; verifikasi dilakukan melalui pemeriksaan diff Git.
 
 Langkah berikutnya:
-- Pilih tugas T1 jika build baseline dapat dijalankan, atau T0 ditinjau dan dipush dulu.
+- T0 telah selesai; T1 dilanjutkan di GitHub Actions.
