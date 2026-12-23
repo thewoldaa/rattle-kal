@@ -23,11 +23,12 @@ Bukti:
   waktu 12:19.95; memori maksimum 6,297,412 KiB.
 - Landing sebelum koreksi workflow: run 51344606655 -> langkah nyatanya exit `1`;
   `tools/paste-back/paste_back.py --cases` melaporkan 2 kasus salah.
-- Landing belum rerun setelah koreksi `pipefail`.
+- Landing setelah koreksi: run 51348693679 -> `conclusion=failure`, exit `1`;
+  `tools/paste-back/paste_back.py --cases` tetap melaporkan 2 kasus salah.
 
 Belum diuji:
 - Compiler Rattle belum dibuild karena memerlukan Jalur A dan lebih banyak RAM.
-- Landing rerun dengan pipeline yang benar belum dijalankan.
+- Landing rerun dengan pipeline yang benar sudah dijalankan dan gagal pada baseline yang ada.
 - Tidak ada perubahan AnTT yang dibuat untuk memperbaiki kegagalan baseline.
 
 Langkah berikutnya:
