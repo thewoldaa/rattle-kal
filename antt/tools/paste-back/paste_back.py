@@ -969,8 +969,12 @@ class Farm:
         # (how long that call took, by the wall clock)
         self.took = round(time.monotonic() - began, 3)
         try:
+            if ran is None or ran.returncode != 0:
+                self.options.no_report = True
+                return None
             return json.loads(ran.stdout)
         except (AttributeError, ValueError):
+            self.options.no_report = True
             return None
 
 
@@ -3069,6 +3073,7 @@ def work(job):
 def made_ready(options):
     """Clears what an earlier run left (OUT/work, OUT/beside, the rows, the summary), so that a run that dies leaves no rows to be taken for its own. Then fills
     the cache once, by a check of each project, so that a file's imports are not elaborated again each time."""
+    options.no_report = False
     work_folder = os.path.join(options.out, "work")
     for earlier in (work_folder, os.path.join(options.out, "beside")):
         if os.path.exists(earlier):
@@ -3184,7 +3189,7 @@ def run(options):
             print(
                 f"THE RUN OF THE PROGRAM BESIDE IS NOT WHOLE: see {os.path.join(o.out, 'summary.txt')}"
             )
-        whole = whole and not unanswered(rows)
+        whole = whole and not unanswered(rows) and not getattr(o, "no_report", False)
     return 0 if whole else 3
 
 
@@ -3219,10 +3224,6 @@ def unanswered(rows):
     return sum(
         r["what"] == "file"
         or (r["kind"] or "").startswith(("NoReport", "antt gave no report"))
-        or (
-            r["kind"] == "not tried"
-            and (r["message"] or "").startswith("antt type gives no answer: exit status")
-        )
         for r in rows
     )
 
