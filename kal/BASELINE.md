@@ -6,6 +6,7 @@
 - Run 51341975236 (`gate=build`): success
 - Run 51344606655 (`gate=landing`): landing gate failed
 - Run 51348693679 (`gate=landing`, corrected `pipefail`): failure
+- Run 51388733124 (`gate=landing`, with stand-in fixes): interrupted by exit 143 during later Cargo compilation
 - Runner: `ubuntu-latest`
 - CPU: 4 cores
 - Memory: 16,759,402,496 bytes (free reported before build)

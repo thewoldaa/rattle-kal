@@ -74,3 +74,36 @@ Belum diuji:
 
 Langkah berikutnya:
 - T0 telah selesai; T1 dilanjutkan di GitHub Actions.
+# 2026-12-23 - B2 - AnTT tooling - SEBAGIAN
+
+Jalur: B, dijalankan dengan GitHub Actions
+
+Dikerjakan:
+- Memperbaiki dua stand-in self-test agar kontrol no-report dilalui lewat `--flags`, bukan environment.
+- Menambahkan penanganan kegagalan report pada paste-back.
+- Menjalankan ulang landing dan memverifikasi `paste_back.py --cases` serta `long_mismatches.py --cases` lulus.
+
+Akar masalah:
+- Stand-in no-report memakai environment process yang tidak konsisten lintas runner.
+- Pengontrol tersebut menyebabkan self-case salah meskipun parsing dan pencocokan lain bekerja.
+
+File diubah:
+- `antt/tools/paste-back/paste_back.py`
+- `antt/tools/long-mismatches/long_mismatches.py`
+- `kal/BASELINE.md`
+- `kal/JOURNAL.md`
+
+Bukti:
+- PR `#5`, `#6`, `#7`, `#8` dibuat untuk tiga tahap/PR perubahan AnTT.
+- Run 51388733124: build AnTT exit `0`; landing melewati paste-back dan long-mismatches.
+- Landing kemudian diberhentikan oleh proses exit `143` saat compile `agda2antt`/Cargo, tanpa artifact landing.
+- Dari log: paste-back dan long-mismatches masing-masing menyatakan `cases pass`.
+
+Belum diuji:
+- Gate landing penuh belum mencapai hasil success.
+- Pencapaian full gate belum dapat diklaim.
+- Tidak ada perubahan trusted base/kernel dilakukan.
+
+Langkah berikutnya:
+- Rerun landing dari runner Actions bersih, atau jalankan dengan runner yang memiliki stabilitas proses lebih baik.
+- Jika rerun mencapai kegagalan logika berikutnya, lanjutkan satu tugas kecil pada kegagalan itu.
