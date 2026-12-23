@@ -969,12 +969,8 @@ class Farm:
         # (how long that call took, by the wall clock)
         self.took = round(time.monotonic() - began, 3)
         try:
-            if ran is None or ran.returncode != 0:
-                self.options.no_report = True
-                return None
             return json.loads(ran.stdout)
         except (AttributeError, ValueError):
-            self.options.no_report = True
             return None
 
 
@@ -3073,7 +3069,6 @@ def work(job):
 def made_ready(options):
     """Clears what an earlier run left (OUT/work, OUT/beside, the rows, the summary), so that a run that dies leaves no rows to be taken for its own. Then fills
     the cache once, by a check of each project, so that a file's imports are not elaborated again each time."""
-    options.no_report = False
     work_folder = os.path.join(options.out, "work")
     for earlier in (work_folder, os.path.join(options.out, "beside")):
         if os.path.exists(earlier):
@@ -3189,7 +3184,7 @@ def run(options):
             print(
                 f"THE RUN OF THE PROGRAM BESIDE IS NOT WHOLE: see {os.path.join(o.out, 'summary.txt')}"
             )
-        whole = whole and not unanswered(rows) and not getattr(o, "no_report", False)
+        whole = whole and not unanswered(rows)
     return 0 if whole else 3
 
 
@@ -6003,7 +5998,7 @@ import paste_back
 name, args = os.path.basename(sys.argv[0]), sys.argv[1:]
 if args[0] == "check":
     open(os.path.join(os.environ["ANTT_CACHE_DIR"], "filled-by-" + name), "w").close()
-elif os.environ.get("NO_REPORT_FROM") == name or "filled-by-" + name not in os.listdir(os.environ["ANTT_CACHE_DIR"]):
+elif "NO_REPORT=" + name in args or "filled-by-" + name not in os.listdir(os.environ["ANTT_CACHE_DIR"]):
     sys.exit(101)
 else:
     time.sleep(0.05)
@@ -6070,18 +6065,14 @@ else:
             (sorted(os.listdir(out)), sorted(os.listdir(os.path.join(out, "beside"))))
             == (["beside", "rows.jsonl", "summary.txt"], ["rows.jsonl", "summary.txt"]),
         )
-        os.environ["NO_REPORT_FROM"] = "other"
         with contextlib.redirect_stdout(io.StringIO()):
-            status = main(pair)
-        del os.environ["NO_REPORT_FROM"]
+            status = main([*pair[:-1], "--flags", "NO_REPORT=other", pair[-1]])
         expect(
             f"the second program's silence is told by the exit status: {status}",
             status == 3,
         )
-        os.environ["NO_REPORT_FROM"] = "one"
         with contextlib.redirect_stdout(io.StringIO()):
-            status = main(pair)
-        del os.environ["NO_REPORT_FROM"]
+            status = main([*pair[:-1], "--flags", "NO_REPORT=one", pair[-1]])
         expect(f"and so is the first's: {status}", status == 3)
         with contextlib.redirect_stdout(io.StringIO()):
             main([*call, "--alone", "goals"])
