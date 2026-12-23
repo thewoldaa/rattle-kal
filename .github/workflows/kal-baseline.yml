@@ -1,0 +1,57 @@
+name: KAL baseline
+
+on:
+  workflow_dispatch:
+    inputs:
+      gate:
+        description: "AnTT baseline gate"
+        required: true
+        default: "build"
+        type: choice
+        options:
+          - build
+          - landing
+
+permissions:
+  contents: read
+
+jobs:
+  antt-baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Record environment
+        run: |
+          {
+            echo "date=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo "os=$(uname -a)"
+            echo "cpu=$(nproc)"
+            grep -m1 -o avx2 /proc/cpuinfo || true
+            free -b
+            df -h /
+            rustc --version
+            cargo --version
+          } | tee antt-baseline.txt
+
+      - name: Build AnTT
+        working-directory: antt
+        run: /usr/bin/time -v cargo build --release -p antt -p antt-core 2>&1 | tee ../antt-baseline-build.txt
+
+      - name: Landing gate
+        if: ${{ inputs.gate == 'landing' }}
+        working-directory: antt
+        run: /usr/bin/time -v ./devloop.sh --landing 2>&1 | tee ../antt-baseline-landing.txt
+
+      - name: Upload baseline logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kal-antt-baseline
+          path: |
+            antt-baseline.txt
+            antt-baseline-build.txt
+            antt-baseline-landing.txt
+          if-no-files-found: warn
