@@ -107,3 +107,36 @@ Belum diuji:
 Langkah berikutnya:
 - Rerun landing dari runner Actions bersih, atau jalankan dengan runner yang memiliki stabilitas proses lebih baik.
 - Jika rerun mencapai kegagalan logika berikutnya, lanjutkan satu tugas kecil pada kegagalan itu.
+# 2026-12-24 - B2 - AnTT tooling - SELESAI
+
+Jalur: B, dijalankan dengan GitHub Actions
+
+Dikerjakan:
+- Menambahkan mode `tooling` pada workflow GitHub Actions.
+- Menjalankan build release AnTT dan self-case paste-back serta long-mismatches pada runner terpisah.
+
+Akar masalah:
+- Full landing bergantung pada langkah lama yang dapat mencapai proses Cargo panjang dan terputus exit 143.
+- Gate B2 dapat diuji secara terpisah tanpa menjalankan seluruh landing.
+
+File diubah:
+- `.github/workflows/kal-baseline.yml`
+- `ROADMAP-KAL.md`
+- `kal/BASELINE.md`
+- `kal/JOURNAL.md`
+
+Bukti:
+- Run 51458252604: conclusion `success`, build AnTT exit `0` dalam 15:06.87,
+  paste-back `its own cases pass`, long-mismatches `the cases pass`.
+- Run 51450871049: full landing gagal/terputus exit `143` saat compile lanjutan,
+  jadi full landing tidak dinyatakan lulus.
+- Pull request #10 digabung untuk mode `tooling`.
+
+Belum diuji:
+- Full `./devloop.sh --landing` belum lulus hingga proses selesai.
+- Compiler Rattle belum dibuild karena memerlukan Jalur A.
+- Bug derive/T2 dan T3 front end belum dimulai.
+
+Langkah berikutnya:
+- T2 atau T3 hanya dapat dimulai setelah tersedia Linux dengan ≥30 GiB RAM.
+- T5 dan T4 memerlukan Jalur A serta persetujuan rancangan untuk T4.
